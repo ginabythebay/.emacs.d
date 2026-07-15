@@ -220,6 +220,13 @@ the syntax class ')'."
   (:map dired-mode-map ("C-o" . 'casual-dired-tmenu))
   (:map dired-mode-map ("s" . 'casual-dired-sort-by-tmenu)))
 
+(use-package graphviz-dot-mode
+  :ensure t
+  :config
+  (setq graphviz-dot-indent-width 4)
+  :hook
+  (graphviz-dot-mode . flycheck-mode))
+
 (use-package helpful
   :ensure t
   :config
