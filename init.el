@@ -198,11 +198,6 @@ the syntax class ')'."
   :bind
   ("s-d" . deadgrep))
 
-(use-package jinx
-  :ensure t
-  :hook (emacs-startup . global-jinx-mode)
-  :bind (("M-$" . jinx-correct)
-         ("C-M-$" . jinx-languages)))
 
 (use-package hydra
   :ensure t)
