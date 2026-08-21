@@ -198,6 +198,11 @@ the syntax class ')'."
   :bind
   ("s-d" . deadgrep))
 
+(use-package jinx
+  :ensure t
+  :hook (emacs-startup . global-jinx-mode)
+  :bind (("M-$" . jinx-correct)
+         ("C-M-$" . jinx-languages)))
 
 (use-package hydra
   :ensure t)
@@ -208,12 +213,8 @@ the syntax class ')'."
 (use-package autorevert
   :delight auto-revert-mode)
 
-(use-package casual-suite
-  :ensure t
-  :bind
-  (:map calc-mode-map ("C-o" . 'casual-calc-tmenu))
-  (:map dired-mode-map ("C-o" . 'casual-dired-tmenu))
-  (:map dired-mode-map ("s" . 'casual-dired-sort-by-tmenu)))
+(use-package casual
+  :ensure t)
 
 (use-package graphviz-dot-mode
   :ensure t
