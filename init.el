@@ -282,10 +282,6 @@ the syntax class ')'."
         projectile-switch-project-action #'projectile-commander
         projectile-completion-system 'helm
         projectile-mode-line '(:eval (format " [%s]" (projectile-project-name))))
-  (use-package helm-projectile
-    :ensure t
-    :config
-    (helm-projectile-on))
   :bind-keymap
   ("s-p" . projectile-command-map))
 
@@ -1026,7 +1022,7 @@ Inspired by crux-beginning-of-line."
 (use-package rust-mode
   :ensure t
   :config
-  (define-key rust-mode-map (kbd "C-c C-c") 'rust-run)
+  ;; (define-key rust-mode-map (kbd "C-c C-c") 'rust-run)
   (setq rust-format-on-save t)
   (add-hook 'rust-mode-hook 'eglot-ensure))
 
@@ -1148,11 +1144,11 @@ Inspired by crux-beginning-of-line."
 
   (setq org-reverse-note-order t)
 
-  (setq org-agenda-files '("~/syb/Gantt/Gantt Notes.org"
-                           "~/syb/Alsayyad/Alsayyad notes.org"
-                           "~/syb/Eid/Eid notes.org"
-                           "~/syb/Armstrong Temple/armstrongtemple notes.org"
-                           "~/syb/Marin/marin notes.org"))
+  ;; (setq org-agenda-files '("~/syb/Gantt/Gantt Notes.org"
+  ;;                          "~/syb/Alsayyad/Alsayyad notes.org"
+  ;;                          "~/syb/Eid/Eid notes.org"
+  ;;                          "~/syb/Armstrong Temple/armstrongtemple notes.org"
+  ;;                          "~/syb/Marin/marin notes.org"))
 
   (org-babel-do-load-languages
    'org-babel-load-languages
