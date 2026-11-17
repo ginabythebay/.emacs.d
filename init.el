@@ -1226,8 +1226,8 @@ Inspired by crux-beginning-of-line."
           ("\\.x?html?\\'" . default)
           (auto-mode . emacs)))
 
-  (setq org-refile-targets (quote ((nil :regexp . "Tasks")
-                                   (org-agenda-files :regexp . "Tasks"))))
+  ;; (setq org-refile-targets (quote ((nil :regexp . "Tasks")
+  ;;                                  (org-agenda-files :regexp . "Tasks"))))
 
 
   (setq org-todo-keywords
