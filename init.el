@@ -821,10 +821,6 @@ Inspired by crux-beginning-of-line."
 ;; probably not on the ancient machine at work so for now this is a
 ;; workaround.
 (when (not (string-equal system-type "windows-nt"))
-  (use-package tree-sitter
-    :ensure t)
-  (use-package tree-sitter-langs
-    :ensure t)
   (use-package combobulate
     ;; Ensure `combobulate-mode` is activated when you launch a mode it supports
     :hook ((python-mode . combobulate-mode)
@@ -1008,12 +1004,13 @@ Inspired by crux-beginning-of-line."
 ;; (use-package lsp-ivy :commands lsp-ivy-workspace-symbol)
 ;; (use-package lsp-treemacs :commands lsp-treemacs-errors-list)
 
-(use-package eglot
-  :ensure t)
+;; (use-package eglot
+;;   :ensure t)
 
 ;; https://www.gnu.org/software/emacs/manual/html_node/flymake/Finding-diagnostics.html
-(define-key flymake-mode-map (kbd "M-n") 'flymake-goto-next-error)
-(define-key flymake-mode-map (kbd "M-p") 'flymake-goto-prev-error)
+(with-eval-after-load 'flymake
+  (define-key flymake-mode-map (kbd "M-n") 'flymake-goto-next-error)
+  (define-key flymake-mode-map (kbd "M-p") 'flymake-goto-prev-error))
 
 ;; optionally if you want to use debugger
 (use-package dap-mode)
@@ -1974,6 +1971,11 @@ End."
 (put 'narrow-to-region 'disabled nil)
 
 (provide 'init)
+
+
+(when (executable-find "direnv")
+  (add-hook 'after-init-hook #'envrc-global-mode))
+
 ;;; init.el ends here
 
 
@@ -1994,4 +1996,3 @@ End."
 ;; (setq deft-auto-save-interval 0)
 ;; ;;key to launch deft
 ;; (global-set-key (kbd "C-c d") 'deft)
-
