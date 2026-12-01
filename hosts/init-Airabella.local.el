@@ -16,6 +16,13 @@
     "~/.emacs.d/init.el"
     "~/.emacs.d/hosts/init-octavia.el")))
 
+;; from https://emacs.stackexchange.com/a/21851
+;; Turn `C-]' into a sticky "super" modifier.
+(define-key local-function-key-map [?\C-\]] 'event-apply-super-modifier)
+;; Move the global binding for C-] to C-s-]
+(define-key global-map [?\C-\s-\]] (lookup-key global-map [?\C-\]] t))
+(define-key global-map [?\C-\]] nil)
+
 
 (global-text-scale-adjust 4)
 
