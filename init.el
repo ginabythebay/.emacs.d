@@ -521,6 +521,9 @@ Inspired by crux-beginning-of-line."
   (add-hook 'prog-mode-hook #'yas-minor-mode)
   (add-hook 'org-mode-hook #'yas-minor-mode))
 
+(with-eval-after-load 'company
+  (add-to-list 'company-backends '(company-capf :with company-yasnippet)))
+
 (use-package which-key
   :ensure t
   :diminish which-key-mode
@@ -535,49 +538,21 @@ Inspired by crux-beginning-of-line."
 (use-package ledger-mode
   :ensure t)
 
-;; Delete after 7/21/22 if still not used
-;; 
-;; (use-package company
-;;   :after (yasnippet)
-;;   :ensure t
-;;   :diminish company-mode
-;;   :config
-;;   ;; when running mnt-gdrive inside emacs (for development) and trying
-;;   ;; to test things inside emacs, in shell mode, emacs locks up if
-;;   ;; company mode is on.
-;;   ;; ledger-mode has its own completion
-;;   (when (equal my-host "octavia")
-;;     (setq company-global-modes `(not shell-mode ledger-mode))
-;;     )
-;;   (setq company-idle-delay .2
-;;         company-minimum-prefix-length 3
-;;         company-show-numbers t
-;;         company-selection-wrap-around t
-;;         company-dabbrev-downcase nil
-;;         company-dabbrev-ignore-case t)
-
-;;   ;; see https://emacs.stackexchange.com/a/10520/767
-;;   (defvar company-mode/enable-yas t
-;;     "Enable yasnippet for all backends.")
-;;   (defun company-mode/backend-with-yas (backend)
-;;     (if (or (not company-mode/enable-yas) (and (listp backend) (member 'company-yasnippet backend)))
-;;         backend
-;;       (append (if (consp backend) backend (list backend))
-;;               '(:with company-yasnippet))))
-
-;;   ;; push company-capf to the back so company-dabbrev has priority
-;;   (setq company-backends (delete 'company-capf company-backends))
-;;   (setq company-backends (append company-backends '(company-capf)))
-  
-;;   (setq company-backends (mapcar #'company-mode/backend-with-yas company-backends))
-
-;;   (global-company-mode))
-
-;; (use-package company-quickhelp
-;;   :after (company)
-;;   :config
-;;   (setq company-quickhelp-delay .1)
-;;   (company-quickhelp-mode))
+(use-package company
+  :ensure t
+  :diminish company-mode
+  :hook (after-init . global-company-mode)
+  :config
+  ;; octavia: shell-mode locks up with company; ledger-mode has its own completion
+  (when (equal my-host "octavia")
+    (setq company-global-modes '(not shell-mode ledger-mode)))
+  (setq company-idle-delay 0.2
+        company-minimum-prefix-length 3
+        company-show-quick-access t          ; replaces obsolete company-show-numbers
+        company-selection-wrap-around t
+        company-dabbrev-downcase nil
+        company-dabbrev-ignore-case t
+        company-tooltip-align-annotations t))
 
 (use-package rainbow-delimiters
   :ensure t
@@ -897,9 +872,6 @@ Inspired by crux-beginning-of-line."
     ;; `M-x package-install [ret] company`
     (company-mode +1))
 
-  ;; aligns annotation to the right hand side
-  (setq company-tooltip-align-annotations t)
-
   ;; formats the buffer before saving
   (add-hook 'before-save-hook 'tide-format-before-save)
 
@@ -982,6 +954,38 @@ Inspired by crux-beginning-of-line."
 (setq c-default-style "whitesmith"
       c-basic-offset 2)
 
+
+(use-package lsp-mode)
+
+(defun gina/python-venv-exec-path ()
+  "Prepend the project's .venv/bin to a buffer-local `exec-path'."
+  (when-let* ((root (locate-dominating-file default-directory ".venv/"))
+              (bin (expand-file-name ".venv/bin" root)))
+    (setq-local exec-path (cons bin exec-path))))
+(add-hook 'python-mode-hook #'gina/python-venv-exec-path -10)
+
+(defun gina/run-project-on-save ()
+  "Run the project's dev/on-save on this file, then reload the buffer."
+  (when-let* ((file (buffer-file-name))
+              (root (locate-dominating-file file "dev/on-save"))
+              (script (expand-file-name "dev/on-save" root))
+              ((file-executable-p script)))
+    (if (zerop (call-process script nil "*on-save*" nil file))
+        (revert-buffer :ignore-auto :noconfirm :preserve-modes)
+      (message "dev/on-save failed; see *on-save*"))))
+(add-hook 'after-save-hook #'gina/run-project-on-save)
+(put 'lsp-pyright-langserver-command 'safe-local-variable
+     (lambda (v) (member v '("pyright" "basedpyright"))))
+
+(use-package lsp-pyright
+  :init
+  (setq lsp-diagnostics-provider :flymake)
+  :hook (python-mode . (lambda ()
+                         (require 'lsp-pyright)
+                         (lsp-deferred))))
+(use-package lsp-ui :commands lsp-ui-mode)
+
+
 ;;
 ;; TODO(gina) delete after July 2023 if still unused
 ;; 
@@ -1028,14 +1032,6 @@ Inspired by crux-beginning-of-line."
                             (local-set-key "\C-c\C-c" 'compile)))
 
 ;; Python
-(use-package lsp-pyright
-  :ensure t
-  :hook (python-mode . (lambda ()
-                         (require 'lsp-pyright)
-                         (lsp-deferred)
-                         (flycheck-add-next-checker 'lsp 'python-pycheckers)
-                         )))
-
 (setq c-default-style "python"
       c-basic-offset 2)
 (add-hook 'python-mode-hook '(lambda ()
@@ -1150,11 +1146,6 @@ Inspired by crux-beginning-of-line."
   (org-babel-do-load-languages
    'org-babel-load-languages
    '((python . t)))
-  ;; see https://github.com/emacs-lsp/lsp-mode/issues/2594#issuecomment-873668834
-  (require 'lsp-diagnostics)
-  (lsp-diagnostics-flycheck-enable)
-  (require 'flycheck)
-  (flycheck-add-next-checker 'python-flake8 'lsp)
 
   (setq org-default-notes-file "c:/Users/gina/Documents/Gina/overall notes.org")
 
@@ -1507,6 +1498,7 @@ Returns an empty string if any of the inputs are blank strings."
 
 (use-package helm
   :ensure t
+  :demand t
   :diminish helm-mode
   :bind (("M-x" . helm-M-x)
          ("C-x r b" . helm-filtered-bookmarks)
@@ -1970,11 +1962,15 @@ End."
 (put 'upcase-region 'disabled nil)
 (put 'narrow-to-region 'disabled nil)
 
+
+(use-package envrc
+  :ensure t
+  :if (executable-find "direnv")
+  :hook (after-init . envrc-global-mode))
+
+
 (provide 'init)
 
-
-(when (executable-find "direnv")
-  (add-hook 'after-init-hook #'envrc-global-mode))
 
 ;;; init.el ends here
 
