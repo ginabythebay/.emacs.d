@@ -646,7 +646,14 @@ Inspired by crux-beginning-of-line."
   :ensure t
   :diminish eldoc-mode
   :config
-  (global-eldoc-mode))
+  (global-eldoc-mode)
+  (setq eldoc-echo-area-use-multiline-p nil)
+  (add-to-list 'display-buffer-alist
+               '("\\*eldoc"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (window-height . 8)
+                 (preserve-size . (nil . t)))))
 
 (use-package lispy
   :ensure t
@@ -980,6 +987,7 @@ Inspired by crux-beginning-of-line."
 (use-package lsp-pyright
   :init
   (setq lsp-diagnostics-provider :flymake)
+  (setq lsp-eldoc-render-all t)
   :hook (python-mode . (lambda ()
                          (require 'lsp-pyright)
                          (lsp-deferred))))
