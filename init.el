@@ -1987,12 +1987,16 @@ End."
                '(bikelog-data-mode "[^\"\n]*\"[ \t]*:")))
 
 (define-derived-mode fietstochten-js-mode js-mode "Fietstochten JS"
-  "Major mode for fietstochten's page scripts.")
+    "Major mode for fietstochten's page scripts.")
 
-;; Before the bikelog-data-mode entry, so the data files still match that
-;; one first (add-to-list puts each new entry at the front).
+(defun fietstochten-site-js-mode ()
+  "`bikelog-data-mode' for the data files, `fietstochten-js-mode' otherwise."
+  (if (string-match-p "/\\(rides\\|places\\|place-kinds\\)\\.js\\'" buffer-file-name)
+      (bikelog-data-mode)
+    (fietstochten-js-mode)))
+
 (add-to-list 'auto-mode-alist
-             '("fietstochten[^/]*/site/[^/]*\\.js\\'" . fietstochten-js-mode))
+             '("fietstochten[^/]*/site/[^/]*\\.js\\'" . fietstochten-site-js-mode))
 
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
@@ -2000,6 +2004,12 @@ End."
 
 (add-hook 'fietstochten-js-mode-hook #'eglot-ensure)
 
+(load "~/Source/botland/fietstochten/fietstochten_main/editor/bikelog-thumbs.el")
+
+(add-hook 'bikelog-data-mode-hook
+          (lambda ()
+            (when (equal (file-name-nondirectory (buffer-file-name)) "rides.js")
+              (bikelog-thumbs-mode 1))))
 
 (use-package envrc
   :ensure t
