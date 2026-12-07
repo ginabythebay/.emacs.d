@@ -1967,10 +1967,17 @@ End."
 (put 'narrow-to-region 'disabled nil)
 
 (define-derived-mode bikelog-data-mode js-mode "Bikelog"
-  "Major mode for fietstochten's hand-edited data files.")
+  "Major mode for fietstochten's hand-edited data files."
+  (setq-local js-indent-level 2
+              indent-tabs-mode nil)
+  (setq-local hippie-expand-try-functions-list
+   (seq-remove (lambda (f) (memq f '(try-expand-line try-expand-list
+                                                     try-expand-line-all-buffers
+                                                     try-expand-list-all-buffers)))
+               hippie-expand-try-functions-list)))
 
 (add-to-list 'auto-mode-alist
-             '("fietstochten[^/]*/site/\\(rides\\|places\\|place-kinds\\)\\.js\\'"
+             '("fietstochten[^/]*/site/\\(rides\\|places\\|place-kinds\\|tags\\)\\.js\\'"
                . bikelog-data-mode))
 
 (with-eval-after-load 'eglot
@@ -1987,11 +1994,13 @@ End."
                '(bikelog-data-mode "[^\"\n]*\"[ \t]*:")))
 
 (define-derived-mode fietstochten-js-mode js-mode "Fietstochten JS"
-    "Major mode for fietstochten's page scripts.")
+  "Major mode for fietstochten's page scripts."
+  (setq-local js-indent-level 2
+              indent-tabs-mode nil))
 
 (defun fietstochten-site-js-mode ()
   "`bikelog-data-mode' for the data files, `fietstochten-js-mode' otherwise."
-  (if (string-match-p "/\\(rides\\|places\\|place-kinds\\)\\.js\\'" buffer-file-name)
+  (if (string-match-p "/\\(rides\\|places\\tags|place-kinds\\)\\.js\\'" buffer-file-name)
       (bikelog-data-mode)
     (fietstochten-js-mode)))
 
