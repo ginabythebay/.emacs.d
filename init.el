@@ -1986,6 +1986,19 @@ End."
   (add-to-list 'jinx-exclude-regexps
                '(bikelog-data-mode "[^\"\n]*\"[ \t]*:")))
 
+(define-derived-mode fietstochten-js-mode js-mode "Fietstochten JS"
+  "Major mode for fietstochten's page scripts.")
+
+;; Before the bikelog-data-mode entry, so the data files still match that
+;; one first (add-to-list puts each new entry at the front).
+(add-to-list 'auto-mode-alist
+             '("fietstochten[^/]*/site/[^/]*\\.js\\'" . fietstochten-js-mode))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(fietstochten-js-mode . ("npx" "--no-install" "tsc" "--lsp" "--stdio"))))
+
+(add-hook 'fietstochten-js-mode-hook #'eglot-ensure)
 
 
 (use-package envrc
