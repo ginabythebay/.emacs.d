@@ -981,13 +981,13 @@ Inspired by crux-beginning-of-line."
         (revert-buffer :ignore-auto :noconfirm :preserve-modes)
       (message "dev/on-save failed; see *on-save*"))))
 (add-hook 'after-save-hook #'gina/run-project-on-save)
-(put 'lsp-pyright-langserver-command 'safe-local-variable
-     (lambda (v) (member v '("pyright" "basedpyright"))))
 
 (use-package lsp-pyright
   :init
+  (setq lsp-pyright-langserver-command "basedpyright")
   (setq lsp-diagnostics-provider :flymake)
   (setq lsp-eldoc-render-all t)
+  (setq lsp-signature-render-documentation nil)
   :hook (python-mode . (lambda ()
                          (require 'lsp-pyright)
                          (lsp-deferred))))
@@ -1055,10 +1055,6 @@ Inspired by crux-beginning-of-line."
 (setq python-shell-interpreter "ipython"
       python-shell-interpreter-args "--simple-prompt -i")
 
-
-(use-package pyvenv-auto
-  :ensure t
-  :hook ((python-mode . pyvenv-auto-run)))
 
 ;; Java
 (setq c-default-style "java"
@@ -1969,6 +1965,27 @@ End."
 (put 'downcase-region 'disabled nil)
 (put 'upcase-region 'disabled nil)
 (put 'narrow-to-region 'disabled nil)
+
+(define-derived-mode bikelog-data-mode js-mode "Bikelog"
+  "Major mode for fietstochten's hand-edited data files.")
+
+(add-to-list 'auto-mode-alist
+             '("fietstochten[^/]*/site/\\(rides\\|places\\|place-kinds\\)\\.js\\'"
+               . bikelog-data-mode))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(bikelog-data-mode . ("uv" "run" "--quiet" "bikelog" "lsp"))))
+
+(add-hook 'bikelog-data-mode-hook #'eglot-ensure)
+
+(add-hook 'bikelog-data-mode-hook
+          (lambda () (setq-local jinx-languages "en_US nl")))
+
+(with-eval-after-load 'jinx
+  (add-to-list 'jinx-exclude-regexps
+               '(bikelog-data-mode "[^\"\n]*\"[ \t]*:")))
+
 
 
 (use-package envrc
