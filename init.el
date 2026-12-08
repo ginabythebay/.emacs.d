@@ -1971,10 +1971,13 @@ End."
   (setq-local js-indent-level 2
               indent-tabs-mode nil)
   (setq-local hippie-expand-try-functions-list
-   (seq-remove (lambda (f) (memq f '(try-expand-line try-expand-list
-                                                     try-expand-line-all-buffers
-                                                     try-expand-list-all-buffers)))
-               hippie-expand-try-functions-list)))
+              (seq-remove (lambda (f) (memq f '(try-expand-line try-expand-list
+                                                                try-expand-line-all-buffers
+                                                                try-expand-list-all-buffers)))
+                          hippie-expand-try-functions-list)))
+
+(add-hook 'bikelog-data-mode-hook
+          (lambda () (add-hook 'before-save-hook #'eglot-format-buffer nil t)))
 
 (add-to-list 'auto-mode-alist
              '("fietstochten[^/]*/site/\\(rides\\|places\\|place-kinds\\|tags\\)\\.js\\'"
